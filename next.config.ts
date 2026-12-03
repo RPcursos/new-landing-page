@@ -20,6 +20,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Não registrar argumentos de Server Actions (contêm senhas e tokens) nem no ambiente de desenvolvimento.
+  logging: { serverFunctions: false },
   images: {
     remotePatterns: [
       ...(supabaseHost
