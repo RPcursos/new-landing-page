@@ -20,3 +20,6 @@ export const publicEnv = publicSchema.parse({
 export const siteUrl = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
 
 export const googleAuthEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
+
+/** Ambiente de teste/homologação: bloqueia indexação por buscadores. */
+export const siteNoIndex = process.env.NEXT_PUBLIC_SITE_NOINDEX === "true";

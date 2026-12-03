@@ -70,7 +70,7 @@ Monólito Next.js com Server Components e Server Actions; Supabase como banco, a
 
 1. **Projeto Supabase de produção** (plano gratuito) e as chaves — criar na conta do cliente.
 2. **SMTP próprio** (Resend ou Brevo, planos gratuitos) — sem ele, o Supabase limita o envio a poucos e-mails por hora e só para membros da equipe.
-3. **Hospedagem**: a Vercel Hobby **não permite uso comercial**; usar Vercel Pro, Netlify, Render ou outra (ver [DEPLOYMENT.md](DEPLOYMENT.md)). Nenhum plano pago foi contratado.
+3. **Hospedagem**: **decisão (03/12/2026): Vercel Hobby para o ambiente de teste/homologação**, sem clientes pagantes. Antes de operar comercialmente (vendas reais), migrar para plano/hospedagem que permita uso comercial (ver [DEPLOYMENT.md](DEPLOYMENT.md)). Nenhum plano pago foi contratado.
 4. **Google Cloud** (OAuth client) para o login com Google — opcional.
 5. **Conteúdo**: confirmações e materiais listados no [MIGRATION_REPORT.md](MIGRATION_REPORT.md) (WhatsApp, carga horária, logo, imagens, aulas, textos legais).
 
@@ -80,7 +80,7 @@ Monólito Next.js com Server Components e Server Actions; Supabase como banco, a
 | --- | --- | --- |
 | Cursos importados têm somente a grade (módulos), **sem aulas** | Aluno se inscreve e não tem conteúdo | Cadastrar aulas no painel; até lá, manter matrícula via WhatsApp ou despublicar cursos sem conteúdo |
 | Limite de e-mail do SMTP padrão do Supabase | Confirmações e convites não chegam | Configurar SMTP antes do lançamento; convites por link (WhatsApp) não dependem de e-mail |
-| Uso comercial na Vercel Hobby | Violação dos termos | Escolher hospedagem compatível antes do lançamento |
+| Vercel Hobby não permite uso comercial | Violação dos termos se usado em operação real | Usado só como teste/homologação; migrar antes do lançamento comercial |
 | Textos legais são minutas | Risco jurídico | Revisão por assessoria jurídica (marcado na página) |
 | Divergência de carga horária no site antigo | Informação incorreta | Importado "80 horas" (página do curso); confirmar com o cliente |
 | Vídeos "não listados" do YouTube podem ser compartilhados | Conteúdo acessível fora da plataforma | Documentado; usar Vimeo com restrição de domínio se necessário |

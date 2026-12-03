@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { siteUrl } from "@/lib/env";
+import { siteNoIndex, siteUrl } from "@/lib/env";
 import { getSiteSettings } from "@/lib/settings";
 import "./globals.css";
 
@@ -13,6 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   return {
     metadataBase: new URL(siteUrl),
+    ...(siteNoIndex ? { robots: { index: false, follow: false } } : {}),
     title: { default: settings.seo.title, template: `%s | ${settings.company.name}` },
     description: settings.seo.description,
     applicationName: settings.company.name,

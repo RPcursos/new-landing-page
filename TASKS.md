@@ -52,7 +52,8 @@ Legenda: ✅ concluído e testado · ⏳ pendente · 🔒 depende do cliente/cre
 ## Fase 6 — Produção
 - 🔒 Projeto Supabase de produção + `db push`
 - 🔒 SMTP (Resend ou Brevo) e domínio de e-mail verificado
-- 🔒 Hospedagem com uso comercial permitido (Vercel Hobby não permite) + domínio + HTTPS
+- 🔒 Deploy de teste na Vercel Hobby (decisão de 03/12/2026) — precisa do código no GitHub e das variáveis do Supabase
+- ⏳ Antes da operação comercial real: migrar para hospedagem que permita uso comercial + domínio
 - 🔒 Google OAuth (opcional)
 - 🔒 Primeiro administrador + MFA
 - 🔒 Conteúdo das aulas, logo, imagens autorizadas, confirmações do relatório de migração, revisão jurídica
