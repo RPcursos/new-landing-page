@@ -52,7 +52,8 @@ Legenda: ✅ concluído e testado · ⏳ pendente · 🔒 depende do cliente/cre
 ## Fase 6 — Produção
 - 🔒 Projeto Supabase de produção + `db push`
 - 🔒 SMTP (Resend ou Brevo) e domínio de e-mail verificado
-- 🔒 Deploy de teste na Vercel Hobby (decisão de 03/12/2026) — precisa do código no GitHub e das variáveis do Supabase
+- 🔒 Deploy de teste na Vercel Hobby (decisão de 03/12/2026; site indexável por requisito do cliente) — precisa do código no GitHub e das variáveis do Supabase
+- ✅ Interruptor de emergência `SITE_OFFLINE` (503 em todas as rotas)
 - ⏳ Antes da operação comercial real: migrar para hospedagem que permita uso comercial + domínio
 - 🔒 Google OAuth (opcional)
 - 🔒 Primeiro administrador + MFA

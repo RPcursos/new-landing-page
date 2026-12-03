@@ -80,7 +80,7 @@ Monólito Next.js com Server Components e Server Actions; Supabase como banco, a
 | --- | --- | --- |
 | Cursos importados têm somente a grade (módulos), **sem aulas** | Aluno se inscreve e não tem conteúdo | Cadastrar aulas no painel; até lá, manter matrícula via WhatsApp ou despublicar cursos sem conteúdo |
 | Limite de e-mail do SMTP padrão do Supabase | Confirmações e convites não chegam | Configurar SMTP antes do lançamento; convites por link (WhatsApp) não dependem de e-mail |
-| Vercel Hobby não permite uso comercial | Violação dos termos se usado em operação real | Usado só como teste/homologação; migrar antes do lançamento comercial |
+| Vercel Hobby não permite uso comercial | Violação dos termos se usado em operação real | Cliente ciente; plano pago da Vercel antes de atender clientes reais. Interruptor `SITE_OFFLINE` para tirar do ar em caso de uso indevido |
 | Textos legais são minutas | Risco jurídico | Revisão por assessoria jurídica (marcado na página) |
 | Divergência de carga horária no site antigo | Informação incorreta | Importado "80 horas" (página do curso); confirmar com o cliente |
 | Vídeos "não listados" do YouTube podem ser compartilhados | Conteúdo acessível fora da plataforma | Documentado; usar Vimeo com restrição de domínio se necessário |

@@ -56,7 +56,7 @@ Contas não são mescladas automaticamente: o aluno logado vincula o Google pelo
 
 ## 4. Hospedagem do Next.js — Vercel Hobby (ambiente de teste)
 
-**Decisão (03/12/2026):** o projeto será publicado na **Vercel Hobby** como ambiente de **teste/homologação**, sem clientes pagantes nem faturamento real.
+**Decisão (03/12/2026):** o projeto será publicado na **Vercel Hobby** como ambiente de **teste/homologação**, sem clientes pagantes nem faturamento real. O cliente foi informado da limitação do Hobby e está ciente de que, antes de atender clientes reais, a hospedagem passará para um plano pago da Vercel (contratação a cargo do responsável, com autorização).
 
 > A Vercel Hobby é restrita a uso pessoal e não comercial. Antes de usar o site em operação comercial real (divulgação a clientes, vendas de cursos/certificados), migre para uma opção que permita uso comercial: Vercel Pro (pago — requer autorização), Netlify, Render/Railway/Fly.io ou VPS. O código não depende de recursos exclusivos da Vercel, então a migração é só de configuração.
 
@@ -67,11 +67,23 @@ Passos na Vercel:
 3. Em **Settings → Environment Variables**, cadastre as variáveis abaixo (ambientes Production e Preview). Marque `SUPABASE_SECRET_KEY` e `RATE_LIMIT_SALT` como **Sensitive**.
 4. `NEXT_PUBLIC_SITE_URL`: use a URL gerada (`https://<projeto>.vercel.app`) ou o domínio de teste. Cadastre a mesma URL no Supabase em *Authentication → URL Configuration* (Site URL e `https://<projeto>.vercel.app/**` nas Redirect URLs).
 5. Deploy. Previews de branches usam URLs diferentes: para testar login em previews, adicione também `https://*-<sua-conta>.vercel.app/**` às Redirect URLs do Supabase (somente no projeto de teste).
-6. Proteção opcional: *Settings → Deployment Protection* (Vercel Authentication) para que só a equipe acesse o ambiente de teste. Como é teste, recomenda-se também manter o site fora dos buscadores (ver abaixo).
+6. Proteção opcional: *Settings → Deployment Protection* (Vercel Authentication) para que só a equipe acesse os deployments de preview.
 
 Limites do Hobby relevantes (confira os atuais): funções serverless com tempo máximo reduzido, cota mensal de execução e banda; suficientes para testes. A geração de PDF de certificado roda em função serverless e cabe nesses limites.
 
-**Evitar indexação no ambiente de teste:** defina `NEXT_PUBLIC_SITE_NOINDEX=true` na Vercel; o `robots.txt` passa a bloquear tudo e as páginas recebem `noindex`. Remova a variável no lançamento oficial.
+**Indexação:** por requisito do cliente, o ambiente na Vercel **fica indexável** — não defina `NEXT_PUBLIC_SITE_NOINDEX`. A variável continua disponível (`true` bloqueia buscadores via `robots.txt` e `noindex`) para outros ambientes, se um dia for necessário.
+
+### 4.1 Como tirar o site do ar (interruptor de emergência)
+
+Se o ambiente for usado de forma indevida, há três níveis, do mais leve ao definitivo:
+
+1. **Interruptor do próprio site (recomendado, reversível):** em *Settings → Environment Variables*, crie `SITE_OFFLINE` = `true` (Production) e faça **Redeploy** do último deployment (*Deployments → ⋯ → Redeploy*). Em cerca de um minuto, todas as rotas — site, área do aluno, painel, API e Server Actions — passam a responder **503** com a página "Site temporariamente indisponível". Nada é apagado. Para religar: remova a variável (ou mude para `false`) e faça Redeploy de novo.
+2. **Bloquear o acesso na Vercel:** *Settings → Domains* — remova o domínio próprio; ou *Settings → Deployment Protection* para exigir login da Vercel (confira no painel quais opções o plano Hobby aplica ao domínio de produção). Para parar novos deploys automáticos, desconecte o repositório em *Settings → Git*.
+3. **Definitivo:** *Settings → General → Delete Project* (apaga o projeto e as URLs na Vercel; o código no GitHub e o banco no Supabase não são afetados).
+
+Para também interromper dados e logins, no Supabase: *Project Settings → General → Pause project* (o site mostra erros enquanto pausado; os dados são preservados e o projeto pode ser restaurado pelo painel).
+
+Quem controla a conta da Vercel e do Supabase controla o desligamento: mantenha ambos na conta da empresa, não na do cliente.
 
 Variáveis de ambiente (ver `.env.example`):
 
@@ -83,7 +95,8 @@ Variáveis de ambiente (ver `.env.example`):
 | `NEXT_PUBLIC_SITE_URL` | pública (sem barra final) |
 | `RATE_LIMIT_SALT` | secreta (valor aleatório longo) |
 | `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | pública (`true`/`false`) |
-| `NEXT_PUBLIC_SITE_NOINDEX` | pública; `true` em ambientes de teste (bloqueia indexação) |
+| `NEXT_PUBLIC_SITE_NOINDEX` | pública; opcional — **não usar** no ambiente atual (indexação é requisito) |
+| `SITE_OFFLINE` | servidor; `true` tira o site do ar (503). Normalmente ausente |
 
 ## 5. Primeiro administrador e conteúdo
 
@@ -139,5 +152,6 @@ Guarde os arquivos fora do repositório (ex.: drive da instituição com acesso 
 - [ ] Cursos importados e revisados; aulas cadastradas nos cursos publicados
 - [ ] WhatsApp, logo, textos e documentos legais revisados pelo cliente
 - [ ] DNS + HTTPS; `NEXT_PUBLIC_SITE_URL` com o domínio final
-- [ ] Hospedagem com uso comercial permitido (sair da Vercel Hobby) e `NEXT_PUBLIC_SITE_NOINDEX` removida
+- [ ] Hospedagem com uso comercial permitido (plano pago da Vercel, já combinado com o cliente)
+- [ ] `SITE_OFFLINE` e `NEXT_PUBLIC_SITE_NOINDEX` ausentes ou `false`
 - [ ] `pnpm lint && pnpm typecheck && pnpm test:unit && pnpm build` sem erros
