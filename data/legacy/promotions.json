@@ -1,0 +1,16 @@
+{
+  "extracted_at": "2026-12-03T19:11:51.901Z",
+  "banner_text": "🔥 Oferta por tempo limitado: Combo 3 certificados por apenas R$ 100,00 — Economize e turbine seu currículo!",
+  "items": [
+    {
+      "kind": "certificate_combo",
+      "title": "Combo 3 certificados",
+      "description": "Combo de três certificados por R$ 100,00.",
+      "combo_quantity": 3,
+      "combo_price_cents": 10000,
+      "evidence": "🔥 Oferta por tempo limitado: Combo 3 certificados por apenas R$ 100,00 — Economize e turbine seu currículo!",
+      "dates_known": false
+    }
+  ],
+  "standard_certificate_price_cents": 4999
+}

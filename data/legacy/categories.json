@@ -1,0 +1,12 @@
+{
+  "categories": [
+    {
+      "name": "Setor Administrativo e de Saúde",
+      "course_count": 41
+    },
+    {
+      "name": "Setor Operacional e de Comércio",
+      "course_count": 28
+    }
+  ]
+}

@@ -1,3 +1,4 @@
-ignoredBuiltDependencies:
+onlyBuiltDependencies:
+  - supabase
   - sharp
   - unrs-resolver

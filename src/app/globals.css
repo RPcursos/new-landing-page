@@ -1,26 +1,154 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-manrope);
+  --color-brand-green-900: var(--brand-green-900);
+  --color-brand-green-800: var(--brand-green-800);
+  --color-brand-green-700: var(--brand-green-700);
+  --color-brand-green-100: var(--brand-green-100);
+  --color-brand-green-50: var(--brand-green-50);
+  --color-gold-600: var(--brand-gold-600);
+  --color-gold-500: var(--brand-gold-500);
+  --color-gold-100: var(--brand-gold-100);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/*
+ * Design system RP Cursos e Treinamentos — ver DESIGN_SYSTEM.md
+ * Verde institucional #103D2D · Verde secundário #196747 · Dourado #C5A052
+ * Fundo #F7F8F5 · Texto #18231E. Contrastes verificados para WCAG AA.
+ */
+:root {
+  --brand-green-900: #0b2c20;
+  --brand-green-800: #103d2d;
+  --brand-green-700: #196747;
+  --brand-green-100: #e4efe8;
+  --brand-green-50: #f0f6f2;
+  --brand-gold-600: #a8853a;
+  --brand-gold-500: #c5a052;
+  --brand-gold-100: #f5ecd8;
+
+  --background: #f7f8f5;
+  --foreground: #18231e;
+  --card: #ffffff;
+  --card-foreground: #18231e;
+  --popover: #ffffff;
+  --popover-foreground: #18231e;
+  --primary: #103d2d;
+  --primary-foreground: #ffffff;
+  --secondary: #e4efe8;
+  --secondary-foreground: #103d2d;
+  --muted: #eef1ec;
+  --muted-foreground: #4b5a52;
+  --accent: #f0f6f2;
+  --accent-foreground: #103d2d;
+  --destructive: #b42318;
+  --success: #196747;
+  --warning: #8a5a00;
+  --border: #dce2da;
+  --input: #cfd7cd;
+  --ring: #196747;
+  --chart-1: #103d2d;
+  --chart-2: #196747;
+  --chart-3: #c5a052;
+  --chart-4: #5f8f76;
+  --chart-5: #a8b8ae;
+  --radius: 0.5rem;
+  --sidebar: #103d2d;
+  --sidebar-foreground: #e8efe9;
+  --sidebar-primary: #c5a052;
+  --sidebar-primary-foreground: #18231e;
+  --sidebar-accent: #196747;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1f5240;
+  --sidebar-ring: #c5a052;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+  }
+  h1, h2, h3, h4 {
+    @apply font-heading tracking-tight;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .prose-rp {
+    @apply text-[15px] leading-7 text-foreground;
+  }
+  .prose-rp h2 { @apply mt-8 mb-3 text-xl font-semibold; }
+  .prose-rp h3 { @apply mt-6 mb-2 text-lg font-semibold; }
+  .prose-rp p { @apply my-3; }
+  .prose-rp ul { @apply my-3 list-disc pl-6; }
+  .prose-rp ol { @apply my-3 list-decimal pl-6; }
+  .prose-rp blockquote { @apply my-4 border-l-4 border-gold-500 bg-gold-100/60 px-4 py-2 text-sm; }
+  .prose-rp a { @apply font-medium text-brand-green-700 underline underline-offset-2; }
+  .prose-rp strong { @apply font-semibold; }
 }
