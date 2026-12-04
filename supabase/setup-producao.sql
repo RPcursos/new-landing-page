@@ -2150,6 +2150,7 @@ grant execute on function public.accept_legal_terms(text, text) to authenticated
 -- Registra as migrações no histórico, para que o 'supabase db push' futuro não as repita.
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
+alter table supabase_migrations.schema_migrations enable row level security;
 insert into supabase_migrations.schema_migrations (version, name) values ('20261203000100', 'core_schema') on conflict do nothing;
 insert into supabase_migrations.schema_migrations (version, name) values ('20261203000200', 'functions_triggers') on conflict do nothing;
 insert into supabase_migrations.schema_migrations (version, name) values ('20261203000300', 'rls_policies') on conflict do nothing;
