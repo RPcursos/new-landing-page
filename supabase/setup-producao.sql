@@ -2147,6 +2147,30 @@ revoke execute on function public.guard_profile_update() from public, anon, auth
 revoke execute on function public.accept_legal_terms(text, text) from public, anon;
 grant execute on function public.accept_legal_terms(text, text) to authenticated;
 
+-- ===== 20261204000100_explicit_table_grants.sql =====
+-- Projetos Supabase novos não concedem mais privilégios automáticos às roles
+-- anon/authenticated/service_role nas tabelas criadas pelas migrações. Sem
+-- isso o site recebe "permission denied" (42501). O controle de linhas continua
+-- sendo feito pelo RLS; aqui só tornamos as concessões explícitas e, em seguida,
+-- reaplicamos as restrições de defesa em profundidade da migração de RLS.
+-- Novas tabelas devem conceder seus privilégios explicitamente.
+
+grant usage on schema public to anon, authenticated, service_role;
+
+grant select, insert, update, delete on all tables in schema public to anon, authenticated, service_role;
+grant usage, select on all sequences in schema public to anon, authenticated, service_role;
+
+-- Reaplica as restrições (mesmas de 20261203000300_rls_policies.sql)
+revoke all on public.profiles, public.user_roles, public.account_security, public.lesson_contents,
+  public.lesson_materials, public.enrollments, public.lesson_progress, public.certificates,
+  public.invitations, public.invitation_courses, public.student_notes, public.privacy_requests,
+  public.audit_logs, public.rate_limits
+  from anon;
+revoke all on public.rate_limits from authenticated;
+revoke all on public.invitations, public.invitation_courses from authenticated;
+grant select, insert, update, delete on public.invitations, public.invitation_courses to authenticated;
+revoke update, delete on public.audit_logs from authenticated;
+
 -- Registra as migrações no histórico, para que o 'supabase db push' futuro não as repita.
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
@@ -2157,4 +2181,5 @@ insert into supabase_migrations.schema_migrations (version, name) values ('20261
 insert into supabase_migrations.schema_migrations (version, name) values ('20261203000400', 'storage') on conflict do nothing;
 insert into supabase_migrations.schema_migrations (version, name) values ('20261203000500', 'default_settings') on conflict do nothing;
 insert into supabase_migrations.schema_migrations (version, name) values ('20261203000600', 'terms_acceptance_fix') on conflict do nothing;
+insert into supabase_migrations.schema_migrations (version, name) values ('20261204000100', 'explicit_table_grants') on conflict do nothing;
 commit;
