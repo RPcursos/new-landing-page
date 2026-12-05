@@ -33,6 +33,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
     ],
   },
+  // Fonte da assinatura do certificado, lida em tempo de execução pela rota do PDF
+  outputFileTracingIncludes: { "/api/certificados/[id]/pdf": ["./src/lib/certificates/fonts/*.ttf"] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

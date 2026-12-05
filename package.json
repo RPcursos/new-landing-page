@@ -18,10 +18,12 @@
     "legacy:extract": "tsx scripts/extract-legacy-content.ts",
     "legacy:import": "tsx scripts/import-legacy-content.ts",
     "bootstrap:admin": "tsx scripts/bootstrap-admin.ts",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "certificate:preview": "node --conditions=react-server --import tsx scripts/preview-certificate.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
+    "@pdf-lib/fontkit": "^1.1.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "class-variance-authority": "^0.7.1",
