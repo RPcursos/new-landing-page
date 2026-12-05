@@ -14,6 +14,7 @@ import { whatsappLink, whatsappMessages } from "@/lib/whatsapp";
 export function CourseCard({ course, whatsapp }: { course: CourseCardData; whatsapp: string }) {
   const workload = formatWorkload(course.workload_hours, course.workload_label);
   const promo = hasActivePromotion(course);
+  const viaWhatsapp = course.pricing_type === "free" && !course.self_enrollment_enabled;
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-lg border bg-card shadow-xs transition-shadow hover:shadow-md" data-testid="course-card">
       <Link href={`/cursos/${course.slug}`} className="relative block" tabIndex={-1} aria-hidden="true">
@@ -43,8 +44,8 @@ export function CourseCard({ course, whatsapp }: { course: CourseCardData; whats
             <Link href={`/cursos/${course.slug}`}>Conhecer o curso</Link>
           </Button>
           <Button asChild variant="whatsapp">
-            <a href={whatsappLink(whatsapp, whatsappMessages.course(course.title))} target="_blank" rel="noopener noreferrer" aria-label={`${course.pricing_type === "free" ? "Falar sobre a matrícula em" : "Contratar"} ${course.title} pelo WhatsApp (abre em nova aba)`}>
-              <WhatsAppIcon className="size-4" /> {course.pricing_type === "free" ? "Matrícula" : "Contratar"}
+            <a href={whatsappLink(whatsapp, viaWhatsapp ? whatsappMessages.enroll(course.title) : whatsappMessages.course(course.title))} target="_blank" rel="noopener noreferrer" aria-label={`${viaWhatsapp ? "Matricular-se em" : course.pricing_type === "free" ? "Falar sobre a matrícula em" : "Contratar"} ${course.title} pelo WhatsApp (abre em nova aba)`}>
+              <WhatsAppIcon className="size-4" /> {viaWhatsapp ? "Matricular" : course.pricing_type === "free" ? "Matrícula" : "Contratar"}
             </a>
           </Button>
         </div>

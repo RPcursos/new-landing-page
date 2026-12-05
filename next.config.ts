@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
   // Não registrar argumentos de Server Actions (contêm senhas e tokens) nem no ambiente de desenvolvimento.
   logging: { serverFunctions: false },
   images: {
+    // Somente em desenvolvimento: o Storage local do Supabase responde em 127.0.0.1.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
     remotePatterns: [
       ...(supabaseHost
         ? [{ protocol: "https" as const, hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]

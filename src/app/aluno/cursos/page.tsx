@@ -51,7 +51,7 @@ export default async function MyCoursesPage() {
           })}
         </ul>
       ) : (
-        <EmptyState className="mt-8" icon={BookOpen} title="Nenhuma matrícula ainda" description="Inscreva-se gratuitamente em um curso do catálogo. Cursos pagos são liberados pela equipe após a contratação." action={<Button asChild><Link href="/cursos">Ver catálogo</Link></Button>} />
+        <EmptyState className="mt-8" icon={BookOpen} title="Nenhuma matrícula ainda" description="Escolha um curso no catálogo e fale com a equipe pelo WhatsApp para se matricular. O curso é liberado na sua conta após a confirmação." action={<Button asChild><Link href="/cursos">Ver catálogo</Link></Button>} />
       )}
     </div>
   );

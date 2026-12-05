@@ -14,7 +14,7 @@ export default async function SignUpPage() {
   return (
     <div>
       <h1 className="text-3xl font-bold">Criar conta</h1>
-      <p className="mt-2 text-muted-foreground">Cadastre-se gratuitamente para se inscrever nos cursos e acompanhar seu progresso.</p>
+      <p className="mt-2 text-muted-foreground">Crie sua conta para acessar os seus cursos e acompanhar o seu progresso.</p>
       <div className="mt-8 space-y-6">
         {googleAuthEnabled ? (
           <>

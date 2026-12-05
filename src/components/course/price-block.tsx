@@ -31,7 +31,11 @@ export function PriceBlock({ course, size = "sm", className }: { course: CourseP
       {cert ? (
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Certificado {course.pricing_type === "free" ? "(opcional, cobrado à parte)" : "(cobrado à parte)"}
+            {course.pricing_type !== "free"
+              ? "Certificado (cobrado à parte)"
+              : course.self_enrollment_enabled !== false
+                ? "Certificado (opcional, cobrado à parte)"
+                : "Taxa do certificado"}
           </p>
           <div className="flex flex-wrap items-baseline gap-x-2">
             {cert.discountPercent ? (

@@ -15,6 +15,8 @@ export type CoursePricingInput = {
   price_cents: number | null;
   certificate_available: boolean;
   certificate_price_cents: number | null;
+  /** false = curso gratuito com matrícula pelo WhatsApp (taxa do certificado paga antes) */
+  self_enrollment_enabled?: boolean;
   promotion_courses?: PromotionLink[] | null;
 };
 

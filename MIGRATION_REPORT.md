@@ -9,16 +9,25 @@
 
 | Item | Encontrado | Importado |
 | --- | --- | --- |
-| Cursos | 69 (o site declara 69) | 69, publicados, gratuitos, com autoinscrição |
+| Cursos | 69 (o site declara 69) | 69, publicados, gratuitos, matrícula pelo WhatsApp (sem autoinscrição) |
 | Categorias | 2 | 2 — Setor Administrativo e de Saúde (41) · Setor Operacional e de Comércio (28) |
 | Módulos da grade curricular | 829 | 829 (títulos; **sem aulas**) |
 | Perguntas frequentes | 8 | 8 — 5 publicadas, 3 marcadas "em revisão" |
-| Promoções | 1 (combo) | "Combo 3 certificados" por R$ 100,00, ativa, sem data de término |
-| Imagens de cursos | 12 imagens distintas (banco de imagens) | **0** — aguardam autorização |
+| Promoções | 1 (combo) | "Combo 2 certificados" por R$ 100,00, ativa, sem data de término (confirmado pelo cliente em 05/12/2026; o site antigo dizia 3 por R$ 100,00) |
+| Imagens de cursos | 12 imagens distintas | 12, copiadas para o Storage (`course-covers/legacy/`), uso autorizado pelo cliente em 05/12/2026 |
 
-Dados por curso importados: título, slug, categoria, descrição curta, objetivos ("O que você vai aprender"), relevância no mercado, carga horária, duração (3 meses), modalidade (Online), nível (Iniciante), preço do certificado (R$ 49,99), módulos.
+Dados por curso importados: título, slug, categoria, descrição curta, objetivos ("O que você vai aprender"), relevância no mercado, carga horária, duração (3 meses), modalidade (Online), nível (Iniciante), taxa do certificado (R$ 59,99 para todos os cursos, definida pelo cliente em 05/12/2026; o site antigo mostrava R$ 49,99), módulos.
 
 Dados institucionais: nome, CNPJ 63.653.491/0001-90, presidente Rogener Peniche, WhatsApp, Instagram, Facebook e o texto "Sobre".
+
+## Decisões do cliente (05/12/2026)
+
+- **Modelo comercial**: o curso é gratuito; a taxa (R$ 59,99) é referente ao certificado e é paga na matrícula. O botão "Quero me matricular" abre o WhatsApp com o nome do curso; após a confirmação, a equipe libera o curso em *Matrículas*. No painel, isso corresponde a curso **Gratuito** com **autoinscrição desligada**.
+- **Carga horária**: 80 horas.
+- **Combo**: 2 certificados por R$ 100,00.
+- **Imagens e logo**: usar as imagens dos cursos e a logo do site antigo.
+- **Vídeos**: YouTube não listado no início (limitação: quem tiver o link consegue assistir).
+- **Endereço**: não exibir (escola 100% online).
 
 ## Divergências
 

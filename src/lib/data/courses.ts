@@ -5,7 +5,7 @@ import type { Database } from "@/types/database";
 
 export const COURSE_CARD_SELECT = `
   id, title, slug, short_description, cover_image_url, workload_hours, workload_label, modality,
-  pricing_type, price_cents, certificate_available, certificate_price_cents, is_featured, published_at,
+  pricing_type, price_cents, certificate_available, certificate_price_cents, self_enrollment_enabled, is_featured, published_at,
   category:categories(id, name, slug),
   promotion_courses(target_type, promotional_price_cents, promotion:promotions(id, title, is_active, starts_at, ends_at))
 ` as const;
@@ -23,6 +23,7 @@ export type CourseCardData = {
   price_cents: number | null;
   certificate_available: boolean;
   certificate_price_cents: number | null;
+  self_enrollment_enabled: boolean;
   is_featured: boolean;
   published_at: string | null;
   category: { id: string; name: string; slug: string } | null;

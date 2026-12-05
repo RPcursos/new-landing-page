@@ -10,7 +10,10 @@
  *  - Sem --overwrite, cursos existentes NÃO são alterados (protege edições feitas no painel).
  *  - Módulos só são criados para cursos que ainda não têm módulos.
  *  - A grade curricular vira módulos; NENHUMA aula é criada (conteúdo pendente do cliente).
- *  - Imagens do site antigo NÃO são migradas (autorização de uso pendente).
+ *  - Imagens dos cursos do site antigo são copiadas para o Storage (autorizado pelo cliente em 05/12/2026).
+ *  - Modelo comercial (cliente, 05/12/2026): curso gratuito, taxa do certificado única
+ *    (CERTIFICATE_PRICE_CENTS), matrícula pelo WhatsApp e liberação pelo painel.
+ *  - Combo de certificados: 2 por R$ 100,00 (confirmado pelo cliente em 05/12/2026).
  *  - Depoimentos, estatísticas e contadores do site antigo NÃO são importados.
  *
  * Requer NEXT_PUBLIC_SUPABASE_URL e SUPABASE_SECRET_KEY (.env.local).
@@ -81,7 +84,18 @@ export function slugify(text: string): string {
     .slice(0, 80);
 }
 
-/** Categoria → imagem licenciada local (as imagens do site antigo não são migradas). */
+/** Taxa do certificado definida pelo cliente (05/12/2026), igual para todos os cursos. */
+const CERTIFICATE_PRICE_CENTS = 5999;
+
+/** Confere a assinatura binária da imagem (não confia na extensão nem no content-type). */
+function imageType(bytes: Uint8Array): { ext: string; mime: string } | null {
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return { ext: "jpg", mime: "image/jpeg" };
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return { ext: "png", mime: "image/png" };
+  if (String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP") return { ext: "webp", mime: "image/webp" };
+  return null;
+}
+
+/** Categoria → imagem licenciada local. */
 const CATEGORY_IMAGES: Record<string, string> = {
   "setor-administrativo-e-de-saude": "/images/categoria-administrativo-saude.jpg",
   "setor-operacional-e-de-comercio": "/images/categoria-operacional-comercio.jpg",
@@ -155,7 +169,7 @@ async function main() {
     process.exit(1);
   }
   const db = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const stats = { categoriesCreated: 0, coursesCreated: 0, coursesUpdated: 0, coursesSkipped: 0, modulesCreated: 0, faqsCreated: 0, promotionsCreated: 0 };
+  const stats = { coversUploaded: 0, categoriesCreated: 0, coursesCreated: 0, coursesUpdated: 0, coursesSkipped: 0, modulesCreated: 0, faqsCreated: 0, promotionsCreated: 0 };
 
   const categoryIds = new Map<string, string>();
   for (const [i, cat] of categories.entries()) {
@@ -174,6 +188,22 @@ async function main() {
     categoryIds.set(cat.name, data.id);
     stats.categoriesCreated++;
   }
+
+  // Capas: cada imagem distinta do site antigo é baixada uma vez e enviada ao Storage.
+  const coverUrls = new Map<string, string>();
+  for (const src of new Set(coursesFile.courses.map((c) => c.image_source_url).filter((u): u is string => !!u))) {
+    const res = await fetch(src);
+    if (!res.ok) throw new Error(`imagem indisponível: ${src} (${res.status})`);
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    const type = imageType(bytes);
+    if (!type || bytes.length > 5 * 1024 * 1024) throw new Error(`imagem inválida ou grande demais: ${src}`);
+    const name = (src.split("/").pop() ?? "capa").replace(/\.[a-z]+$/i, "").replace(/[^a-z0-9-]/gi, "-").toLowerCase();
+    const path = `legacy/${name}.${type.ext}`;
+    const { error } = await db.storage.from("course-covers").upload(path, bytes, { contentType: type.mime, upsert: true });
+    if (error) throw error;
+    coverUrls.set(src, db.storage.from("course-covers").getPublicUrl(path).data.publicUrl);
+  }
+  stats.coversUploaded = coverUrls.size;
 
   for (const c of coursesFile.courses) {
     const payload: Database["public"]["Tables"]["courses"]["Insert"] = {
@@ -195,9 +225,10 @@ async function main() {
       market_relevance: c.market_relevance,
       pricing_type: "free",
       price_cents: null,
-      self_enrollment_enabled: true,
-      certificate_available: c.certificate_price_cents != null,
-      certificate_price_cents: c.certificate_price_cents,
+      self_enrollment_enabled: false, // matrícula pelo WhatsApp
+      certificate_available: true,
+      certificate_price_cents: CERTIFICATE_PRICE_CENTS,
+      cover_image_url: c.image_source_url ? coverUrls.get(c.image_source_url) ?? null : null,
       certificate_release_mode: "manual",
       status: "published",
     };
@@ -214,6 +245,8 @@ async function main() {
         if (error) throw error;
         stats.coursesUpdated++;
       } else {
+        // Sem --overwrite, só preenche a capa de cursos que ainda não têm uma.
+        if (payload.cover_image_url) await db.from("courses").update({ cover_image_url: payload.cover_image_url }).eq("id", courseId).is("cover_image_url", null);
         stats.coursesSkipped++;
       }
     } else {

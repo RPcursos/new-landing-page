@@ -30,6 +30,8 @@ export function CourseView({
   const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
   const cert = certificatePrice(course);
   const wa = settings.contact.whatsapp;
+  /** Curso gratuito sem autoinscrição: a matrícula é feita pelo WhatsApp (taxa do certificado paga antes). */
+  const enrollByWhatsapp = course.pricing_type === "free" && !course.self_enrollment_enabled;
 
   const courseJsonLd = {
     "@context": "https://schema.org",
@@ -219,17 +221,19 @@ export function CourseView({
                 ) : null}
                 <WhatsAppButton
                   phone={wa}
-                  message={whatsappMessages.course(course.title)}
-                  label={course.pricing_type === "free" ? "Tirar dúvidas no WhatsApp" : "Contratar pelo WhatsApp"}
+                  message={enrollByWhatsapp ? whatsappMessages.enroll(course.title) : whatsappMessages.course(course.title)}
+                  label={enrollByWhatsapp ? "Quero me matricular" : course.pricing_type === "free" ? "Tirar dúvidas no WhatsApp" : "Contratar pelo WhatsApp"}
                   size="lg"
-                  variant={course.pricing_type === "free" ? "outline" : "whatsapp"}
+                  variant={course.pricing_type === "free" && !enrollByWhatsapp ? "outline" : "whatsapp"}
                   className="w-full"
                 />
               </div>
               <p className="text-xs leading-5 text-muted-foreground">
-                {course.pricing_type === "free"
-                  ? "A matrícula no curso é gratuita. O certificado é opcional e cobrado à parte, quando indicado."
-                  : "O pagamento é combinado diretamente com a equipe. O acesso é liberado após a confirmação."}
+                {enrollByWhatsapp
+                  ? "O curso é gratuito; a taxa é referente ao certificado. Fale com a equipe pelo WhatsApp para se matricular — o acesso é liberado após a confirmação."
+                  : course.pricing_type === "free"
+                    ? "A matrícula no curso é gratuita. O certificado é opcional e cobrado à parte, quando indicado."
+                    : "O pagamento é combinado diretamente com a equipe. O acesso é liberado após a confirmação."}
               </p>
             </div>
           </div>

@@ -77,7 +77,7 @@ export default async function StudentDashboard({ searchParams }: PageProps<"/alu
               </ul>
             </>
           ) : (
-            <EmptyState className="mt-4" icon={BookOpen} title="Você ainda não está matriculado em cursos" description="Explore o catálogo e inscreva-se gratuitamente." action={<Button asChild><Link href="/cursos">Explorar cursos <ArrowRight className="size-4" /></Link></Button>} />
+            <EmptyState className="mt-4" icon={BookOpen} title="Você ainda não está matriculado em cursos" description="Escolha um curso no catálogo e fale com a equipe pelo WhatsApp para se matricular. Após a confirmação, ele aparece aqui." action={<Button asChild><Link href="/cursos">Explorar cursos <ArrowRight className="size-4" /></Link></Button>} />
           )}
         </section>
 
