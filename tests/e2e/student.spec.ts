@@ -31,6 +31,8 @@ test("cadastro público com confirmação de e-mail, inscrição, progresso e ce
   const link = await latestEmailLink(email);
   expect(link).not.toBeNull();
   await page.goto(link!.replace(/^https?:\/\/[^/]+/, ""));
+  // O link leva a uma etapa com botão (leitores automáticos de link não consomem o token)
+  await page.getByRole("button", { name: /confirmar e-mail/i }).click();
   await expect(page).toHaveURL(/\/aluno/);
   const { data: u } = await svc.from("profiles").select("id").eq("full_name", "Joana Pereira Lima").order("created_at", { ascending: false }).limit(1).single();
   users.push(u!.id);
