@@ -70,6 +70,16 @@ const SECTIONS: { key: SettingsKey; title: string; description?: string; fields:
     fields: [{ name: "show_full_name", label: "Exibir o nome completo do titular na validação", type: "checkbox", description: "Desmarcado: exibe somente iniciais dos sobrenomes." }],
   },
   {
+    key: "payment",
+    title: "Pagamento (PIX)",
+    description: "Exibido ao aluno depois que ele faz o pedido de matrícula. Sem chave PIX, o aluno é orientado a combinar o pagamento pelo WhatsApp.",
+    fields: [
+      { name: "pix_key", label: "Chave PIX", type: "text", description: "CNPJ, e-mail, telefone ou chave aleatória." },
+      { name: "pix_holder", label: "Nome do recebedor", type: "text", description: "Como aparece no app do banco ao pagar." },
+      { name: "instructions", label: "Instruções de pagamento", type: "textarea", rows: 3 },
+    ],
+  },
+  {
     key: "seo",
     title: "SEO",
     fields: [

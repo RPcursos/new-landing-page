@@ -1,4 +1,4 @@
-import { Award, BookOpen, ClipboardCheck, GraduationCap, Hourglass, ShieldQuestion, UserPlus, Users } from "lucide-react";
+import { Award, BookOpen, ClipboardCheck, GraduationCap, Hourglass, ShieldQuestion, ShoppingBag, UserPlus, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminPage, Panel } from "@/components/admin/admin-page";
@@ -32,17 +32,23 @@ const ACTIONS: Record<string, string> = {
   "course.published": "Curso publicado",
   "course.updated": "Curso atualizado",
   "invitation.accepted": "Convite aceito",
+  "enrollment_request.created": "Novo pedido de matrícula",
+  "enrollment_request.approved": "Pedido aprovado",
+  "enrollment_request.rejected": "Pedido recusado",
+  "enrollment_request.cancelled": "Pedido cancelado pelo aluno",
 };
 
 export default async function AdminDashboard() {
   await requireAdmin();
   const supabase = await createClient();
-  const [{ data: stats }, { data: recent }] = await Promise.all([
+  const [{ data: stats }, { data: recent }, { data: pendingOrders }] = await Promise.all([
     supabase.rpc("admin_dashboard_stats"),
     supabase.from("audit_logs").select("id, action, entity_type, created_at").order("created_at", { ascending: false }).limit(8),
+    supabase.rpc("admin_pending_enrollment_requests"),
   ]);
   const s = (stats ?? {}) as Partial<Stats>;
   const tiles = [
+    { label: "Pedidos aguardando pagamento", value: pendingOrders ?? 0, hint: "confirmar e liberar acesso", icon: ShoppingBag, href: "/admin/pedidos?status=pending" },
     { label: "Alunos", value: s.total_students, hint: `${s.active_students ?? 0} ativos`, icon: Users, href: "/admin/alunos" },
     { label: "Novos no mês", value: s.new_students_month, icon: UserPlus, href: "/admin/alunos" },
     { label: "Cursos publicados", value: s.published_courses, icon: BookOpen, href: "/admin/cursos" },

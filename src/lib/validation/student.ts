@@ -16,3 +16,17 @@ export const privacyRequestSchema = z.object({
   kind: z.enum(["support", "data_correction", "account_deletion"]),
   message: z.string().trim().min(5, "Descreva sua solicitação.").max(4000),
 });
+
+/** WhatsApp obrigatório no pedido de matrícula: DDD + número (DDI 55 opcional). */
+export const enrollmentRequestSchema = z.object({
+  phone: z
+    .string()
+    .trim()
+    .min(1, "Informe seu WhatsApp com DDD.")
+    .regex(/^\+?[0-9 ()-]{8,20}$/, "Use apenas números, espaços, parênteses ou hífen.")
+    .refine((v) => {
+      const d = v.replace(/\D/g, "");
+      if (v.startsWith("+") && !d.startsWith("55")) return false;
+      return d.length === 10 || d.length === 11 || ((d.length === 12 || d.length === 13) && d.startsWith("55"));
+    }, "Informe o número com DDD, ex.: (94) 98108-4394."),
+});

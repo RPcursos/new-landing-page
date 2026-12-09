@@ -13,7 +13,7 @@ import { GENERIC_ERROR, zodFieldErrors, type ActionResult } from "./types";
 const INVALID_CREDENTIALS = "E-mail, usuário ou senha inválidos.";
 const TOO_MANY = "Muitas tentativas. Aguarde alguns minutos e tente novamente.";
 
-export async function signUpAction(input: unknown): Promise<ActionResult> {
+export async function signUpAction(input: unknown, next?: string): Promise<ActionResult> {
   const parsed = signUpSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Verifique os campos destacados.", fieldErrors: zodFieldErrors(parsed.error) };
   const ip = await clientIp();
@@ -32,6 +32,8 @@ export async function signUpAction(input: unknown): Promise<ActionResult> {
         phone: parsed.data.phone ?? null,
         terms_version: legal.terms_version,
         privacy_version: legal.privacy_version,
+        // Destino após confirmar o e-mail (pedido de matrícula); validado também no /auth/confirm
+        enroll_next: typeof next === "string" && /^\/matricula\/[a-z0-9]+(-[a-z0-9]+)*$/.test(next) ? next : null,
       },
     },
   });

@@ -43,11 +43,17 @@ export function CourseCard({ course, whatsapp }: { course: CourseCardData; whats
           <Button asChild variant="outline">
             <Link href={`/cursos/${course.slug}`}>Conhecer o curso</Link>
           </Button>
-          <Button asChild variant="whatsapp">
-            <a href={whatsappLink(whatsapp, viaWhatsapp ? whatsappMessages.enroll(course.title) : whatsappMessages.course(course.title))} target="_blank" rel="noopener noreferrer" aria-label={`${viaWhatsapp ? "Matricular-se em" : course.pricing_type === "free" ? "Falar sobre a matrícula em" : "Contratar"} ${course.title} pelo WhatsApp (abre em nova aba)`}>
-              <WhatsAppIcon className="size-4" /> {viaWhatsapp ? "Matricular" : course.pricing_type === "free" ? "Matrícula" : "Contratar"}
-            </a>
-          </Button>
+          {viaWhatsapp ? (
+            <Button asChild>
+              <Link href={`/matricula/${course.slug}`} aria-label={`Matricular-se em ${course.title}`}>Matricular</Link>
+            </Button>
+          ) : (
+            <Button asChild variant="whatsapp">
+              <a href={whatsappLink(whatsapp, whatsappMessages.course(course.title))} target="_blank" rel="noopener noreferrer" aria-label={`${course.pricing_type === "free" ? "Falar sobre a matrícula em" : "Contratar"} ${course.title} pelo WhatsApp (abre em nova aba)`}>
+                <WhatsAppIcon className="size-4" /> {course.pricing_type === "free" ? "Matrícula" : "Contratar"}
+              </a>
+            </Button>
+          )}
         </div>
       </div>
     </article>

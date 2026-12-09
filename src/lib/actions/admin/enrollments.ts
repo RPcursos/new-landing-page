@@ -87,3 +87,34 @@ export async function setLessonProgressAdminAction(enrollmentId: string, lessonI
     return { ok: true, message: "Progresso corrigido." };
   });
 }
+
+// ============================================================ Pedidos de matrícula
+function revalidateRequests() {
+  revalidatePath("/admin", "layout");
+  revalidatePath("/aluno", "layout");
+}
+
+/** Pagamento confirmado: cria a matrícula (ou reaproveita a ativa) e libera o acesso. */
+export async function approveEnrollmentRequestAction(requestId: string, note: string): Promise<ActionResult> {
+  return withAdmin(async ({ supabase }) => {
+    const id = uuidSchema.parse(requestId);
+    const n = z.string().trim().max(500, "Use no máximo 500 caracteres.").safeParse(note ?? "");
+    if (!n.success) return { ok: false, error: n.error.issues[0]?.message ?? "Observação inválida." };
+    const { error } = await supabase.rpc("admin_approve_enrollment_request", { p_request_id: id, p_note: n.data || undefined });
+    if (error) return { ok: false, error: dbError(error) };
+    revalidateRequests();
+    return { ok: true, message: "Acesso liberado. Avise o aluno pelo WhatsApp." };
+  });
+}
+
+export async function rejectEnrollmentRequestAction(requestId: string, reason: string): Promise<ActionResult> {
+  return withAdmin(async ({ supabase }) => {
+    const id = uuidSchema.parse(requestId);
+    const r = reasonSchema.safeParse(reason);
+    if (!r.success) return { ok: false, error: r.error.issues[0]?.message ?? "Informe o motivo." };
+    const { error } = await supabase.rpc("admin_reject_enrollment_request", { p_request_id: id, p_reason: r.data });
+    if (error) return { ok: false, error: dbError(error) };
+    revalidateRequests();
+    return { ok: true, message: "Pedido recusado." };
+  });
+}

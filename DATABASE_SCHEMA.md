@@ -17,6 +17,7 @@ Convenções: chaves UUID, `created_at`/`updated_at` com gatilho, valores monet�
 | `lesson_contents` | Texto e links da aula | URLs somente `https://`. Leitura só com matrícula ativa, admin ou aula de prévia. |
 | `lesson_materials` | Arquivos (Storage privado) ou links | Exatamente uma origem; caminho começa pelo `course_id`. |
 | `enrollments` | Matrículas | Única por (aluno, curso); status `active/completed/suspended/revoked/expired`; origem `self/admin/invitation`; validade posterior ao início; progresso calculado. |
+| `enrollment_requests` | Pedidos de matrícula | Código `PED-XXXXXX`; status `pending/approved/rejected/cancelled`; no máximo um pendente por (aluno, curso); valor e WhatsApp congelados no pedido. Aluno lê os próprios; escrita só pelas funções `request_enrollment`, `cancel_enrollment_request`, `admin_approve_enrollment_request` (cria a matrícula) e `admin_reject_enrollment_request`. |
 | `lesson_progress` | Progresso por aula | Único por (matrícula, aula); `completed ⇔ completed_at`; a aula precisa pertencer ao curso da matrícula (gatilho). |
 | `certificates` | Certificados emitidos | Código `RP-XXXX-XXXX-XXXX-XXXX` (80 bits) único; snapshot JSON imutável; um certificado válido por matrícula; revogação exige motivo; emissão excepcional exige justificativa; `replaces_certificate_id` para reemissões. |
 | `promotions`, `promotion_courses` | Promoções | Datas coerentes; combo com quantidade e preço; preço promocional menor que o original (gatilho). |

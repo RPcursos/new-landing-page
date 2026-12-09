@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Award, BadgePercent, BookOpen, ClipboardList, FolderTree, GraduationCap, LayoutDashboard, LogOut, Mail, Menu, ScrollText, Settings, ShieldQuestion, Users,
+  Award, BadgePercent, ShoppingBag, BookOpen, ClipboardList, FolderTree, GraduationCap, LayoutDashboard, LogOut, Mail, Menu, ScrollText, Settings, ShieldQuestion, Users,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,6 +16,7 @@ const GROUPS = [
   {
     title: "Acadêmico",
     links: [
+      { href: "/admin/pedidos", label: "Pedidos", icon: ShoppingBag },
       { href: "/admin/alunos", label: "Alunos", icon: Users },
       { href: "/admin/matriculas", label: "Matrículas", icon: ClipboardList },
       { href: "/admin/certificados", label: "Certificados", icon: Award },
@@ -40,7 +41,7 @@ const GROUPS = [
   },
 ];
 
-function NavList({ onNavigate }: { onNavigate?: () => void }) {
+function NavList({ onNavigate, pendingOrders = 0 }: { onNavigate?: () => void; pendingOrders?: number }) {
   const pathname = usePathname();
   const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
   return (
@@ -61,6 +62,9 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
                   )}
                 >
                   <Icon className="size-4" aria-hidden="true" /> {label}
+                  {href === "/admin/pedidos" && pendingOrders > 0 ? (
+                    <span className="ml-auto rounded-full bg-gold-500 px-2 py-0.5 text-xs font-bold text-[#18231e]" aria-label={`${pendingOrders} aguardando pagamento`}>{pendingOrders}</span>
+                  ) : null}
                 </Link>
               </li>
             ))}
@@ -83,17 +87,17 @@ function Footer({ name }: { name: string }) {
   );
 }
 
-export function AdminSidebar({ name, brand }: { name: string; brand: string }) {
+export function AdminSidebar({ name, brand, pendingOrders }: { name: string; brand: string; pendingOrders: number }) {
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-6 overflow-y-auto bg-brand-green-900 p-4 lg:flex">
       <Link href="/admin" className="px-3 font-heading text-lg font-bold text-white">{brand}<span className="block text-xs font-normal text-gold-500">Administração</span></Link>
-      <NavList />
+      <NavList pendingOrders={pendingOrders} />
       <Footer name={name} />
     </aside>
   );
 }
 
-export function AdminMobileNav({ name, brand }: { name: string; brand: string }) {
+export function AdminMobileNav({ name, brand, pendingOrders }: { name: string; brand: string; pendingOrders: number }) {
   const [open, setOpen] = useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -102,7 +106,7 @@ export function AdminMobileNav({ name, brand }: { name: string; brand: string })
       </SheetTrigger>
       <SheetContent side="left" className="flex w-72 flex-col gap-6 border-0 bg-brand-green-900 p-4 text-white">
         <SheetHeader className="p-0"><SheetTitle className="text-white">{brand}</SheetTitle></SheetHeader>
-        <NavList onNavigate={() => setOpen(false)} />
+        <NavList onNavigate={() => setOpen(false)} pendingOrders={pendingOrders} />
         <Footer name={name} />
       </SheetContent>
     </Sheet>

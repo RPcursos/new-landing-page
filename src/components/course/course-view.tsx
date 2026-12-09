@@ -7,6 +7,7 @@ import { PriceBlock } from "@/components/course/price-block";
 import { SectionHeading } from "@/components/shared/page-header";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { modalityLabel, type CourseCardData, type CourseDetail } from "@/lib/data/courses";
 import { siteUrl } from "@/lib/env";
@@ -219,18 +220,23 @@ export function CourseView({
                 {!preview && course.pricing_type === "free" && course.self_enrollment_enabled ? (
                   <EnrollButton courseId={course.id} courseSlug={course.slug} />
                 ) : null}
+                {enrollByWhatsapp && !preview ? (
+                  <Button asChild size="lg" className="w-full">
+                    <Link href={`/matricula/${course.slug}`}>Quero me matricular</Link>
+                  </Button>
+                ) : null}
                 <WhatsAppButton
                   phone={wa}
-                  message={enrollByWhatsapp ? whatsappMessages.enroll(course.title) : whatsappMessages.course(course.title)}
-                  label={enrollByWhatsapp ? "Quero me matricular" : course.pricing_type === "free" ? "Tirar dúvidas no WhatsApp" : "Contratar pelo WhatsApp"}
+                  message={whatsappMessages.course(course.title)}
+                  label={course.pricing_type === "free" ? "Tirar dúvidas no WhatsApp" : "Contratar pelo WhatsApp"}
                   size="lg"
-                  variant={course.pricing_type === "free" && !enrollByWhatsapp ? "outline" : "whatsapp"}
+                  variant={course.pricing_type === "free" ? "outline" : "whatsapp"}
                   className="w-full"
                 />
               </div>
               <p className="text-xs leading-5 text-muted-foreground">
                 {enrollByWhatsapp
-                  ? "O curso é gratuito; a taxa é referente ao certificado. Fale com a equipe pelo WhatsApp para se matricular — o acesso é liberado após a confirmação."
+                  ? "O curso é gratuito; a taxa é referente ao certificado. Faça o pedido, pague via PIX e envie o comprovante pelo WhatsApp — o acesso é liberado após a confirmação."
                   : course.pricing_type === "free"
                     ? "A matrícula no curso é gratuita. O certificado é opcional e cobrado à parte, quando indicado."
                     : "O pagamento é combinado diretamente com a equipe. O acesso é liberado após a confirmação."}

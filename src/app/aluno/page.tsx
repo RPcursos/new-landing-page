@@ -8,14 +8,21 @@ import { CourseProgress } from "@/components/student/progress-ring";
 import { Button } from "@/components/ui/button";
 import { requireStudent } from "@/lib/auth/dal";
 import { getMyCertificates, getMyEnrollments, getRecentActivity, isEnrollmentAccessible } from "@/lib/data/student";
-import { formatDateTime } from "@/lib/format";
+import { formatCents, formatDateTime } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Painel" };
 
 export default async function StudentDashboard({ searchParams }: PageProps<"/aluno">) {
   const user = await requireStudent();
   const sp = await searchParams;
-  const [enrollments, certificates, activity] = await Promise.all([getMyEnrollments(user.id), getMyCertificates(user.id), getRecentActivity(user.id)]);
+  const supabase = await createClient();
+  const [enrollments, certificates, activity, { data: orders }] = await Promise.all([
+    getMyEnrollments(user.id),
+    getMyCertificates(user.id),
+    getRecentActivity(user.id),
+    supabase.from("enrollment_requests").select("code, amount_cents, created_at, course:courses(title)").eq("student_id", user.id).eq("status", "pending").order("created_at", { ascending: false }),
+  ]);
   const accessible = enrollments.filter(isEnrollmentAccessible);
   const inProgress = accessible.filter((e) => e.status === "active");
   const completed = enrollments.filter((e) => e.status === "completed");
@@ -44,6 +51,20 @@ export default async function StudentDashboard({ searchParams }: PageProps<"/alu
           <Button asChild size="lg"><Link href={resumeHref}><PlayCircle className="size-5" /> Continuar estudando</Link></Button>
         ) : null}
       </div>
+
+      {orders?.length ? (
+        <section className="mt-8 rounded-lg border border-gold-500/40 bg-gold-100/60 p-5" aria-labelledby="pedidos" data-testid="pending-orders">
+          <h2 id="pedidos" className="inline-flex items-center gap-2 font-bold"><Clock className="size-4" aria-hidden="true" /> Pedidos aguardando pagamento</h2>
+          <ul className="mt-3 space-y-2">
+            {orders.map((o) => (
+              <li key={o.code} className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-white p-3 text-sm">
+                <span><span className="font-mono font-semibold">{o.code}</span> · {(o.course as unknown as { title: string } | null)?.title}{o.amount_cents != null ? ` · ${formatCents(o.amount_cents)}` : ""}</span>
+                <Button asChild size="sm"><Link href={`/aluno/pedidos/${o.code}`}>Ver pagamento e enviar comprovante</Link></Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <ul className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((s) => (
@@ -77,7 +98,7 @@ export default async function StudentDashboard({ searchParams }: PageProps<"/alu
               </ul>
             </>
           ) : (
-            <EmptyState className="mt-4" icon={BookOpen} title="Você ainda não está matriculado em cursos" description="Escolha um curso no catálogo e fale com a equipe pelo WhatsApp para se matricular. Após a confirmação, ele aparece aqui." action={<Button asChild><Link href="/cursos">Explorar cursos <ArrowRight className="size-4" /></Link></Button>} />
+            <EmptyState className="mt-4" icon={BookOpen} title="Você ainda não está matriculado em cursos" description="Escolha um curso no catálogo e clique em “Quero me matricular”. Após a confirmação do pagamento, ele aparece aqui." action={<Button asChild><Link href="/cursos">Explorar cursos <ArrowRight className="size-4" /></Link></Button>} />
           )}
         </section>
 

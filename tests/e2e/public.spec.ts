@@ -18,11 +18,11 @@ test.describe("site público", () => {
     await page.getByRole("link", { name: /Administração de Condomínios/i }).first().click();
     await page.waitForURL(/\/cursos\/[a-z0-9-]+$/);
     // Curso gratuito com matrícula pelo WhatsApp (taxa do certificado paga antes)
-    await expect(page.getByRole("link", { name: /Quero me matricular/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Quero me matricular/i })).toHaveAttribute("href", /^\/matricula\/[a-z0-9-]+$/);
     await expect(page.getByText("Taxa do certificado", { exact: false }).first()).toBeVisible();
     const hrefs = await page.locator('a[href^="https://wa.me/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
     const msgs = hrefs.map((h) => decodeURIComponent(h.split("text=")[1] ?? ""));
-    expect(msgs.some((m) => m.includes("Quero me matricular no curso Administração de Condomínios"))).toBe(true);
+    expect(msgs.some((m) => m.includes("Tenho interesse no curso Administração de Condomínios"))).toBe(true);
   });
 
   test("validação de certificado inexistente", async ({ page }) => {

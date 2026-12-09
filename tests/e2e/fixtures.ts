@@ -27,11 +27,11 @@ export async function createAdmin() {
 }
 
 /** Curso gratuito com duas aulas obrigatórias, para os fluxos de estudo. */
-export async function createCourse() {
+export async function createCourse(opts: { selfEnrollment?: boolean } = {}) {
   const id = rid();
   const { data: course, error } = await svc
     .from("courses")
-    .insert({ title: `Curso E2E ${id}`, slug: `curso-e2e-${id}`, status: "published", pricing_type: "free", price_cents: 0, self_enrollment_enabled: true, certificate_available: true, certificate_price_cents: 4999, workload_hours: 10, short_description: "Curso de teste automatizado." })
+    .insert({ title: `Curso E2E ${id}`, slug: `curso-e2e-${id}`, status: "published", pricing_type: "free", price_cents: 0, self_enrollment_enabled: opts.selfEnrollment ?? true, certificate_available: true, certificate_price_cents: 4999, workload_hours: 10, short_description: "Curso de teste automatizado." })
     .select("id, slug, title")
     .single();
   if (error) throw error;
@@ -48,6 +48,7 @@ export async function createCourse() {
 }
 
 export async function cleanup(userIds: string[], courseIds: string[]) {
+  await svc.from("enrollment_requests").delete().in("course_id", courseIds);
   await svc.from("certificates").delete().in("student_id", userIds);
   await svc.from("enrollments").delete().in("course_id", courseIds);
   await svc.from("courses").delete().in("id", courseIds);

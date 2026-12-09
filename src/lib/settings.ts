@@ -21,6 +21,7 @@ export type SiteSettings = {
   };
   certificate: { responsible_name: string | null; responsible_role: string | null; body_text: string | null; info_text: string | null; legal_notice: string | null };
   certificate_validation: { show_full_name: boolean };
+  payment: { pix_key: string | null; pix_holder: string | null; instructions: string | null };
   seo: { title: string; description: string; og_image_url: string | null };
   footer: { text: string | null };
   legal: { terms_version: string; privacy_version: string };
@@ -43,6 +44,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   },
   certificate: { responsible_name: null, responsible_role: null, body_text: null, info_text: null, legal_notice: null },
   certificate_validation: { show_full_name: true },
+  payment: { pix_key: null, pix_holder: null, instructions: null },
   seo: { title: "RP Cursos e Treinamentos", description: "Cursos livres de qualificação profissional.", og_image_url: null },
   footer: { text: null },
   legal: { terms_version: "", privacy_version: "" },

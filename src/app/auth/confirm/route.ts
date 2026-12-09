@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { safeNext } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 
+const isEnrollPath = (v: unknown): v is string => typeof v === "string" && /^\/matricula\/[a-z0-9]+(-[a-z0-9]+)*$/.test(v);
+
 const ALLOWED: EmailOtpType[] = ["email", "signup", "invite", "recovery", "email_change"];
 
 /**
@@ -36,9 +38,13 @@ export async function POST(request: NextRequest) {
 
   if (tokenHash && ALLOWED.includes(type)) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
     if (!error) {
-      const url = new URL(next, origin);
+      // Quem se cadastrou pelo botão "Quero me matricular" volta para o pedido daquele curso.
+      // (Só define o destino do redirecionamento; não é usado para autorização.)
+      const enrollNext = data.user?.user_metadata?.enroll_next;
+      const target = (type === "signup" || type === "email") && next === "/aluno" && isEnrollPath(enrollNext) ? enrollNext : next;
+      const url = new URL(target, origin);
       if (type === "email_change") url.searchParams.set("sucesso", "email-vinculado");
       return NextResponse.redirect(url, 303);
     }

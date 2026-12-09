@@ -269,6 +269,7 @@ export const settingsSchemas = {
     legal_notice: optText(600),
   }),
   certificate_validation: z.object({ show_full_name: z.coerce.boolean() }),
+  payment: z.object({ pix_key: optText(140), pix_holder: optText(120), instructions: optText(600) }),
   seo: z.object({ title: z.string().trim().min(2).max(70), description: z.string().trim().min(10).max(200), og_image_url: imageUrl }),
   footer: z.object({ text: optText(300) }),
 } as const;

@@ -16,7 +16,7 @@ import { signUpSchema } from "@/lib/validation/auth";
 
 type Values = z.input<typeof signUpSchema>;
 
-export function SignUpForm() {
+export function SignUpForm({ next }: { next?: string }) {
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const form = useForm<Values>({
@@ -30,7 +30,7 @@ export function SignUpForm() {
       <div className="space-y-4" data-testid="signup-success">
         <FormAlert tone="success">{result.text}</FormAlert>
         <p className="text-sm text-muted-foreground">Não recebeu? Verifique a caixa de spam ou tente novamente em alguns minutos.</p>
-        <Button asChild variant="outline" className="w-full"><Link href="/login">Ir para o login</Link></Button>
+        <Button asChild variant="outline" className="w-full"><Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}>Ir para o login</Link></Button>
       </div>
     );
   }
@@ -42,7 +42,7 @@ export function SignUpForm() {
       onSubmit={form.handleSubmit((values) => {
         setResult(null);
         startTransition(async () => {
-          const res = await signUpAction(values);
+          const res = await signUpAction(values, next);
           if (res.ok) setResult({ ok: true, text: res.message ?? "Cadastro realizado." });
           else {
             setResult({ ok: false, text: res.error });
@@ -58,7 +58,7 @@ export function SignUpForm() {
       <FormField id="email" label="E-mail" error={errors.email?.message} required>
         <Input {...fieldA11y("email", errors.email?.message)} type="email" autoComplete="email" {...form.register("email")} />
       </FormField>
-      <FormField id="phone" label="Telefone (opcional)" error={errors.phone?.message} description="Usado apenas para contato sobre seus cursos.">
+      <FormField id="phone" label="WhatsApp (opcional)" error={errors.phone?.message} description="Usado apenas para contato sobre seus cursos.">
         <Input {...fieldA11y("phone", errors.phone?.message, true)} type="tel" autoComplete="tel" placeholder="(94) 90000-0000" {...form.register("phone")} />
       </FormField>
       <div className="grid gap-4 sm:grid-cols-2">

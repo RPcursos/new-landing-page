@@ -143,6 +143,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"enrollment_requests": {
+                  Row: {
+                    "amount_cents": number | null,"code": string,"course_id": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"enrollment_id": string | null,"id": string,"phone": string | null,"status": Database["public"]['Enums']["enrollment_request_status"],"student_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents"?: number | null,"code": string,"course_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"enrollment_id"?: string | null,"id"?: string,"phone"?: string | null,"status"?: Database["public"]['Enums']["enrollment_request_status"],"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_cents"?: number | null,"code"?: string,"course_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"enrollment_id"?: string | null,"id"?: string,"phone"?: string | null,"status"?: Database["public"]['Enums']["enrollment_request_status"],"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "enrollment_requests_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "enrollment_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "enrollment_requests_enrollment_id_fkey"
+      columns: ["enrollment_id"]
+isOneToOne: false
+      referencedRelation: "enrollments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "enrollment_requests_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"enrollments": {
                   Row: {
                     "commercial_confirmation": string | null,"completed_at": string | null,"completed_lessons": number,"course_id": string,"created_at": string,"created_by": string | null,"enrolled_at": string,"expires_at": string | null,"id": string,"last_accessed_at": string | null,"last_accessed_lesson_id": string | null,"progress_percent": number,"source": Database["public"]['Enums']["enrollment_source"],"status": Database["public"]['Enums']["enrollment_status"],"student_id": string,"total_required_lessons": number,"updated_at": string
@@ -518,6 +556,9 @@ isOneToOne: false
             "accept_legal_terms":
 { Args: { "p_privacy_version": string,"p_terms_version": string }; Returns: undefined
                            },
+"admin_approve_enrollment_request":
+{ Args: { "p_note"?: string,"p_request_id": string }; Returns: string
+                           },
 "admin_dashboard_stats":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -529,6 +570,11 @@ isOneToOne: false
 "admin_issue_certificate":
 { Args: { "p_enrollment_id": string,"p_exceptional_reason"?: string }; Returns: string
                            },
+"admin_list_enrollment_requests":
+{ Args: { "p_status"?: Database["public"]['Enums']["enrollment_request_status"] }; Returns: {
+              "amount_cents": number,"code": string,"course_id": string,"course_slug": string,"course_title": string,"created_at": string,"decided_at": string,"decided_by_name": string,"decision_note": string,"id": string,"phone": string,"status": Database["public"]['Enums']["enrollment_request_status"],"student_email": string,"student_id": string,"student_name": string
+            }[]
+                           },
 "admin_list_students":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_search"?: string,"p_status"?: Database["public"]['Enums']["profile_status"] }; Returns: {
               "created_at": string,"email": string,"enrollments_count": number,"full_name": string,"id": string,"last_seen_at": string,"must_change_password": boolean,"phone": string,"status": Database["public"]['Enums']["profile_status"],"total_count": number,"username": string
@@ -537,8 +583,14 @@ isOneToOne: false
 "admin_log":
 { Args: { "p_action": string,"p_entity_id": string,"p_entity_type": string,"p_metadata"?: Json }; Returns: undefined
                            },
+"admin_pending_enrollment_requests":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "admin_reissue_certificate":
 { Args: { "p_certificate_id": string,"p_reason": string }; Returns: string
+                           },
+"admin_reject_enrollment_request":
+{ Args: { "p_reason": string,"p_request_id": string }; Returns: undefined
                            },
 "admin_revoke_certificate":
 { Args: { "p_certificate_id": string,"p_reason": string }; Returns: undefined
@@ -549,11 +601,17 @@ isOneToOne: false
 "can_view_course":
 { Args: { "p_course_id": string }; Returns: boolean
                            },
+"cancel_enrollment_request":
+{ Args: { "p_code": string }; Returns: undefined
+                           },
 "consume_invitation":
 { Args: { "p_token_hash": string }; Returns: string
                            },
 "enroll_self":
 { Args: { "p_course_id": string }; Returns: string
+                           },
+"generate_request_code":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "generate_username":
 { Args: { "p_seed": string }; Returns: string
@@ -579,6 +637,9 @@ isOneToOne: false
 "recompute_enrollment_progress":
 { Args: { "p_enrollment_id": string }; Returns: undefined
                            },
+"request_enrollment":
+{ Args: { "p_course_id": string,"p_phone": string }; Returns: string
+                           },
 "resolve_login_identifier":
 { Args: { "p_username": string }; Returns: {
               "email": string,"must_change_password": boolean,"status": Database["public"]['Enums']["profile_status"],"temporary_credentials_expires_at": string,"user_id": string
@@ -603,7 +664,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "admin"|"student","certificate_release_mode": "manual"|"automatic","certificate_status": "issued"|"revoked","course_modality": "online"|"presencial"|"hibrido","course_status": "draft"|"published"|"archived","enrollment_source": "self"|"admin"|"invitation","enrollment_status": "active"|"completed"|"suspended"|"revoked"|"expired","legal_document_kind": "terms"|"privacy","lesson_content_type": "video"|"text"|"pdf"|"material"|"external_link","pricing_type": "free"|"paid"|"on_request","privacy_request_kind": "support"|"data_correction"|"account_deletion","privacy_request_status": "open"|"in_progress"|"resolved"|"rejected","profile_status": "active"|"inactive","promotion_kind": "course_price"|"certificate_price"|"certificate_combo","promotion_target": "course"|"certificate"
+            "app_role": "admin"|"student","certificate_release_mode": "manual"|"automatic","certificate_status": "issued"|"revoked","course_modality": "online"|"presencial"|"hibrido","course_status": "draft"|"published"|"archived","enrollment_request_status": "pending"|"approved"|"rejected"|"cancelled","enrollment_source": "self"|"admin"|"invitation","enrollment_status": "active"|"completed"|"suspended"|"revoked"|"expired","legal_document_kind": "terms"|"privacy","lesson_content_type": "video"|"text"|"pdf"|"material"|"external_link","pricing_type": "free"|"paid"|"on_request","privacy_request_kind": "support"|"data_correction"|"account_deletion","privacy_request_status": "open"|"in_progress"|"resolved"|"rejected","profile_status": "active"|"inactive","promotion_kind": "course_price"|"certificate_price"|"certificate_combo","promotion_target": "course"|"certificate"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -723,7 +784,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["admin", "student"],"certificate_release_mode": ["manual", "automatic"],"certificate_status": ["issued", "revoked"],"course_modality": ["online", "presencial", "hibrido"],"course_status": ["draft", "published", "archived"],"enrollment_source": ["self", "admin", "invitation"],"enrollment_status": ["active", "completed", "suspended", "revoked", "expired"],"legal_document_kind": ["terms", "privacy"],"lesson_content_type": ["video", "text", "pdf", "material", "external_link"],"pricing_type": ["free", "paid", "on_request"],"privacy_request_kind": ["support", "data_correction", "account_deletion"],"privacy_request_status": ["open", "in_progress", "resolved", "rejected"],"profile_status": ["active", "inactive"],"promotion_kind": ["course_price", "certificate_price", "certificate_combo"],"promotion_target": ["course", "certificate"]
+            "app_role": ["admin", "student"],"certificate_release_mode": ["manual", "automatic"],"certificate_status": ["issued", "revoked"],"course_modality": ["online", "presencial", "hibrido"],"course_status": ["draft", "published", "archived"],"enrollment_request_status": ["pending", "approved", "rejected", "cancelled"],"enrollment_source": ["self", "admin", "invitation"],"enrollment_status": ["active", "completed", "suspended", "revoked", "expired"],"legal_document_kind": ["terms", "privacy"],"lesson_content_type": ["video", "text", "pdf", "material", "external_link"],"pricing_type": ["free", "paid", "on_request"],"privacy_request_kind": ["support", "data_correction", "account_deletion"],"privacy_request_status": ["open", "in_progress", "resolved", "rejected"],"profile_status": ["active", "inactive"],"promotion_kind": ["course_price", "certificate_price", "certificate_combo"],"promotion_target": ["course", "certificate"]
           }
         }
 } as const

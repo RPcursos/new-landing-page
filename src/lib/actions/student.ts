@@ -7,7 +7,7 @@ import { siteUrl } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { isInternalEmail } from "@/lib/security/tokens";
 import { clientIp, rateLimit } from "@/lib/security/rate-limit";
-import { changePasswordSchema, linkEmailSchema, privacyRequestSchema, profileSchema } from "@/lib/validation/student";
+import { changePasswordSchema, enrollmentRequestSchema, linkEmailSchema, privacyRequestSchema, profileSchema } from "@/lib/validation/student";
 import { z } from "zod";
 import { GENERIC_ERROR, zodFieldErrors, type ActionResult } from "./types";
 
@@ -109,4 +109,38 @@ export async function touchLessonAction(lessonId: string): Promise<void> {
   if (!uuid.safeParse(lessonId).success) return;
   const supabase = await createClient();
   await supabase.rpc("touch_lesson", { p_lesson_id: lessonId });
+}
+
+const courseSlug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+
+/** Pedido de matrícula (curso com matrícula pelo WhatsApp). Leva à página do pedido, com PIX e comprovante. */
+export async function requestEnrollmentAction(courseId: string, slug: string, input: unknown): Promise<ActionResult> {
+  if (!uuid.safeParse(courseId).success || !courseSlug.safeParse(slug).success) return { ok: false, error: "Curso inválido." };
+  const parsed = enrollmentRequestSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Verifique o número informado.", fieldErrors: zodFieldErrors(parsed.error) };
+  const user = await getSessionUser();
+  if (!user) redirect(`/login?next=${encodeURIComponent(`/matricula/${slug}`)}`);
+  if (user.mustChangePassword || !user.termsAccepted) redirect("/primeiro-acesso");
+  if (!(await rateLimit("enroll-request", user.id, 20, 3600))) return { ok: false, error: "Muitas tentativas. Aguarde alguns minutos." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("request_enrollment", { p_course_id: courseId, p_phone: parsed.data.phone });
+  if (error) {
+    if (error.code === "23505") redirect(`/aluno/cursos/${slug}`);
+    if (["22023", "P0002", "54000"].includes(error.code ?? "")) return { ok: false, error: error.message };
+    console.error("request_enrollment error", error.code);
+    return { ok: false, error: GENERIC_ERROR };
+  }
+  revalidatePath("/aluno", "layout");
+  revalidatePath("/admin", "layout");
+  redirect(`/aluno/pedidos/${data}`);
+}
+
+export async function cancelEnrollmentRequestAction(code: string): Promise<ActionResult> {
+  if (!/^PED-[A-Z0-9]{6}$/.test(code)) return { ok: false, error: "Pedido inválido." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("cancel_enrollment_request", { p_code: code });
+  if (error) return { ok: false, error: error.code === "P0002" ? error.message : GENERIC_ERROR };
+  revalidatePath("/aluno", "layout");
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Pedido cancelado." };
 }

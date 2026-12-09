@@ -58,7 +58,14 @@ Legenda: ✅ concluído e testado · ⏳ pendente · 🔒 depende do cliente/cre
 - 🔒 Google OAuth (opcional)
 - 🔒 Primeiro administrador + MFA
 - 🔒 Conteúdo das aulas, logo, imagens autorizadas, confirmações do relatório de migração, revisão jurídica
-- ⏳ Push para o GitHub: o app Claude do GitHub não tem permissão de escrita no repositório `RPcursos/new-landing-page` (commits estão locais)
+
+## Pedido de matrícula com PIX (09/12/2026)
+- ✅ Botão "Quero me matricular" leva a `/matricula/[curso]`: visitante cria conta (ou entra) e volta ao pedido após confirmar o e-mail
+- ✅ Pedido com código `PED-XXXXXX`, WhatsApp obrigatório, valor congelado (taxa do certificado ou preço do curso, com promoção vigente)
+- ✅ Página do pedido (`/aluno/pedidos/[código]`): chave PIX copiável, valor e botão "Enviar comprovante pelo WhatsApp" com todos os dados
+- ✅ Painel `/admin/pedidos`: contador no menu e no painel, "Chamar no WhatsApp" (mensagem de pagamento pendente), "Liberar acesso" (cria a matrícula, auditado), "Recusar" com motivo e "Avisar no WhatsApp" após liberar
+- ✅ Configurações → Pagamento (PIX): chave, recebedor e instruções
+- 🔒 Chave PIX real do cliente (enquanto vazia, o aluno é orientado a combinar o pagamento pelo WhatsApp)
 
 ## Melhorias futuras (não iniciadas)
 - ⏳ Avaliações/provas (a grade importada inclui o módulo "Avaliação Final" apenas como título)
