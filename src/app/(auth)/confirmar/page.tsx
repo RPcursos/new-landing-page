@@ -8,7 +8,7 @@ const COPY: Record<string, { title: string; text: string; action: string }> = {
   invite: { title: "Bem-vindo(a)!", text: "Clique em continuar para aceitar o convite e criar a sua senha.", action: "Continuar e criar senha" },
   recovery: { title: "Redefinir senha", text: "Clique em continuar para criar uma nova senha.", action: "Continuar" },
   signup: { title: "Confirmar cadastro", text: "Clique em continuar para confirmar o seu e-mail.", action: "Confirmar e-mail" },
-  email: { title: "Confirmar acesso", text: "Clique em continuar para entrar.", action: "Continuar" },
+  email: { title: "Confirmar e-mail", text: "Clique no botão abaixo para confirmar o seu e-mail.", action: "Confirmar e-mail" },
   email_change: { title: "Confirmar novo e-mail", text: "Clique em continuar para confirmar o seu novo e-mail.", action: "Confirmar e-mail" },
 };
 
